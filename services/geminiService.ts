@@ -37,7 +37,6 @@ async function withRetry<T>(
 ): Promise<T> {
   let lastError: unknown;
 
-  // We loop more times if we have multiple keys to allow for full rotation
   const totalAttempts = Math.max(retries, userApiKeys.length * 2);
 
   for (let i = 0; i < totalAttempts; i++) {
@@ -52,24 +51,21 @@ async function withRetry<T>(
                            errorMessage.includes('resource_exhausted') ||
                            errorMessage.includes('quota');
 
-      // If Quota Error and we have multiple keys, rotate immediately without backoff
       if (isQuotaError && rotateKey()) {
           console.warn(`Quota exceeded for key in ${context}. Rotated to next key. Retrying immediately.`);
           continue; 
       }
 
-      // Check for retryable server error conditions (503, etc.) OR simple 429 if we didn't rotate (single key)
       if (
         errorMessage.includes('503') || 
         errorMessage.includes('overloaded') || 
         errorMessage.includes('unavailable') ||
         isQuotaError
       ) {
-        const delay = initialDelay * (2 ** (i % 3)); // Exponential backoff capped
+        const delay = initialDelay * (2 ** (i % 3));
         console.warn(`Attempt ${i + 1} failed in ${context} with error: ${errorMessage}. Retrying in ${delay}ms...`);
         await sleep(delay + Math.random() * 500);
       } else {
-        // Not a retryable server error, throw immediately
         throw error;
       }
     }
@@ -149,9 +145,12 @@ const fullResponseSchema = {
 export const generateStoryIdea = async (
   style: string,
   language: Language,
+  modelName: string,
   referenceImageBase64?: string
 ): Promise<string> => {
-  const model = 'gemini-2.5-flash';
+  const model = modelName;
+  const isGemini3 = modelName.includes('gemini-3');
+  const isPro = modelName.includes('pro');
   
   const systemInstruction = translations[language].systemInstruction_generateStoryIdea(style);
   
@@ -180,13 +179,19 @@ export const generateStoryIdea = async (
 
   const apiCall = async (apiKey: string) => {
     const ai = new GoogleGenAI({ apiKey });
+    const config: any = {
+      systemInstruction,
+      temperature: 0.9,
+    };
+
+    if (isGemini3) {
+      config.thinkingConfig = { thinkingBudget: isPro ? 32768 : 24576 };
+    }
+
     const response = await ai.models.generateContent({
       model,
       contents: contents,
-      config: {
-        systemInstruction,
-        temperature: 0.9,
-      },
+      config,
     });
     return response.text.trim();
   };
@@ -204,7 +209,9 @@ export const generateScript = async (
   config: VideoConfig,
   language: Language
 ): Promise<string> => {
-  const model = 'gemini-2.5-flash'; // Switched to flash for speed and lower cost
+  const model = config.model;
+  const isGemini3 = config.model.includes('gemini-3');
+  const isPro = config.model.includes('pro');
   const systemInstruction = translations[language].systemInstruction_generateScript(config);
 
   const userPrompt = `
@@ -216,14 +223,20 @@ export const generateScript = async (
 
   const apiCall = async (apiKey: string) => {
     const ai = new GoogleGenAI({ apiKey });
+    const genConfig: any = {
+      systemInstruction,
+      temperature: 0.8,
+      topP: 0.95,
+    };
+
+    if (isGemini3) {
+      genConfig.thinkingConfig = { thinkingBudget: isPro ? 32768 : 24576 };
+    }
+
     const response = await ai.models.generateContent({
       model,
       contents: userPrompt,
-      config: {
-        systemInstruction,
-        temperature: 0.8,
-        topP: 0.95,
-      },
+      config: genConfig,
     });
     
     return response.text.trim();
@@ -244,9 +257,10 @@ export const generateScenePrompts = async (
   referenceImages: ReferenceImage[],
   existingScenes: Scene[] = []
 ): Promise<Scene[]> => {
-  const model = 'gemini-2.5-flash';
+  const model = config.model;
+  const isGemini3 = config.model.includes('gemini-3');
+  const isPro = config.model.includes('pro');
   
-  // Create a context string for assets
   const assetsDescription = referenceImages.length > 0 
       ? referenceImages.map(img => `- ${img.type.toUpperCase()}: "${img.name}"`).join('\n')
       : "No specific product or model assets provided. Use generic descriptions.";
@@ -278,16 +292,22 @@ export const generateScenePrompts = async (
 
   const apiCall = async (apiKey: string) => {
     const ai = new GoogleGenAI({ apiKey });
+    const genConfig: any = {
+      systemInstruction,
+      responseMimeType: "application/json",
+      responseSchema: fullResponseSchema,
+      temperature: 0.7,
+      topP: 0.9,
+    };
+
+    if (isGemini3) {
+      genConfig.thinkingConfig = { thinkingBudget: isPro ? 32768 : 24576 };
+    }
+
     const response = await ai.models.generateContent({
       model,
       contents: userPrompt,
-      config: {
-        systemInstruction,
-        responseMimeType: "application/json",
-        responseSchema: fullResponseSchema,
-        temperature: 0.7,
-        topP: 0.9,
-      },
+      config: genConfig,
     });
 
     const rawText = response.text.trim();
@@ -341,7 +361,6 @@ export const generateScenePrompts = async (
           },
       };
       
-      // We tweak the prompt to ensure it adheres to the reference image style but generates the specific scene
       const textPart = {
           text: `Using the provided reference image to maintain character/product consistency, create a high-quality UGC (User Generated Content) style image. 
           

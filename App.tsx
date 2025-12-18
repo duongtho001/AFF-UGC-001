@@ -23,12 +23,13 @@ const App: React.FC = () => {
   const [storyIdea, setStoryIdea] = useState<string>('');
   const [generatedScript, setGeneratedScript] = useState<string>('');
   const [videoConfig, setVideoConfig] = useState<VideoConfig>({ 
-    duration: 45, // Default UGC duration adjusted to 45s (approx 6 scenes)
-    style: 'Beauty & Skincare', // Default Industry
+    duration: 45, 
+    style: 'Beauty & Skincare', 
     includeDialogue: true,
     dialogueLanguage: 'vi',
-    format: 'trailer', // Viral Hook
-    voiceTone: 'Enthusiastic & High Energy', // Default Tone
+    format: 'trailer', 
+    voiceTone: 'Enthusiastic & High Energy',
+    model: 'gemini-3-flash-preview' // Default model
   });
   const [scenes, setScenes] = useState<Scene[]>([]);
   
@@ -90,6 +91,7 @@ const App: React.FC = () => {
         dialogueLanguage: 'vi',
         format: 'trailer',
         voiceTone: 'Enthusiastic & High Energy',
+        model: 'gemini-3-flash-preview'
     });
     setError(null);
     setIsLoading(false);
@@ -117,11 +119,10 @@ const App: React.FC = () => {
     setIsIdeaLoading(true);
     setError(null);
     try {
-      // Find the first PRODUCT image to use for analysis
       const productImg = referenceImages.find(img => img.type === 'product');
       const referenceImageBase64 = productImg ? productImg.imageUrl : (referenceImages.length > 0 ? referenceImages[0].imageUrl : undefined);
       
-      const idea = await generateStoryIdea(videoConfig.style, language, referenceImageBase64);
+      const idea = await generateStoryIdea(videoConfig.style, language, videoConfig.model, referenceImageBase64);
       setStoryIdea(idea);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred');
@@ -157,7 +158,7 @@ const App: React.FC = () => {
     setError(null);
     setIsGenerationComplete(false);
 
-    const sceneDuration = 8; // UGC scenes are now 8s
+    const sceneDuration = 8; 
     const totalScenes = Math.ceil(videoConfig.duration / sceneDuration);
     setGenerationProgress({ current: scenes.length, total: totalScenes });
     setGenerationStatusMessage(t.generationStatusPreparing);
@@ -190,7 +191,7 @@ const App: React.FC = () => {
                 generatedScript,
                 videoConfig,
                 language,
-                referenceImages, // Pass all reference images with types for context
+                referenceImages, 
                 currentScenes
             );
             batchNumber++;
@@ -257,8 +258,7 @@ const App: React.FC = () => {
     try {
         const imageUrl = await generateSceneImage(scene.prompt, referenceImage.imageUrl);
         setScenes(prev => prev.map(s => s.scene_id === sceneId ? { ...s, imageUrl, isGeneratingImage: false } : s));
-    } catch (err)
- {
+    } catch (err) {
         setError(err instanceof Error ? err.message : t.errorGeneratingImage);
         setScenes(prev => prev.map(s => s.scene_id === sceneId ? { ...s, isGeneratingImage: false } : s));
     }
@@ -332,7 +332,6 @@ const App: React.FC = () => {
     if (scenes.length === 0) return;
     const sortedScenes = [...scenes].sort((a, b) => a.scene_id - b.scene_id);
     
-    // Format each scene as "Phân cảnh {ID}: {JSON}" to match user requirement
     const content = sortedScenes.map(s => {
       return `Phân cảnh ${s.scene_id}: ${JSON.stringify(s.prompt)}`;
     }).join('\n\n');

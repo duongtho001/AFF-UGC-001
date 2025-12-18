@@ -21,7 +21,8 @@ const en = {
     languageLabel: "Language",
 
     // InputPanel.tsx
-    referenceLocationsLabel: "Product & Model Assets", // Legacy fallback
+    aiModelLabel: "AI Brain (Model)",
+    referenceLocationsLabel: "Product & Model Assets", 
     productAssetsLabel: "Product Assets (Main)",
     modelAssetsLabel: "Model / KOL Assets",
     addProductButton: "+ Add Product Image",
@@ -303,7 +304,8 @@ const vi = {
     languageLabel: "Ngôn ngữ",
 
     // InputPanel.tsx
-    referenceLocationsLabel: "Thư viện Tài sản", // Legacy
+    aiModelLabel: "Bộ não AI (Model)",
+    referenceLocationsLabel: "Thư viện Tài sản", 
     productAssetsLabel: "Sản phẩm (Product)",
     modelAssetsLabel: "Mẫu / KOL (Model)",
     addProductButton: "+ Thêm Sản phẩm",
@@ -512,7 +514,7 @@ ${assetsDescription}
 - **Tông giọng:** Lời thoại phải thể hiện tông giọng **${config.voiceTone}**.
 - Tất cả các trường khác (\`description\`, \`style\`, \`camera\`, v.v.): BẮT BUỘC phải bằng **TIẾNG ANH (ENGLISH)** (để máy tạo ảnh hiểu tốt nhất).
 
-**Hệ tọa độ:** Dùng X(0-100), Y(0-100), Z(foreground/midground/background) cho chuyển động.
+**Hệ tọa độ:** Dùng X(0-100), Y(0-100), Z(foreground/midground/background) for motion.
 
 Cấu trúc mỗi đối tượng cảnh:
 - \`scene_id\`: (Integer) Số thứ tự.

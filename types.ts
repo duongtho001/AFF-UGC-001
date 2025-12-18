@@ -1,3 +1,4 @@
+
 import { ReactNode } from "react";
 
 export interface ReferenceImage {
@@ -43,6 +44,7 @@ export interface VideoConfig {
   dialogueLanguage: string;
   format: 'trailer' | 'short' | 'longform';
   voiceTone: string;
+  model: string;
 }
 
 export interface Project {

@@ -1,9 +1,9 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import type { ReferenceImage, VideoConfig } from '../types';
-import { VIDEO_STYLES, VIDEO_FORMATS, DIALOGUE_LANGUAGES, VOICE_TONES } from '../constants'; 
+import { VIDEO_STYLES, VIDEO_FORMATS, DIALOGUE_LANGUAGES, VOICE_TONES, AI_MODELS } from '../constants'; 
 import SparklesIcon from './icons/SparklesIcon';
 import LightBulbIcon from './icons/LightBulbIcon';
-import Loader from './Loader';
 import type { TranslationKeys, Language } from '../translations';
 import PlusIcon from './icons/PlusIcon';
 import TrashIcon from './icons/TrashIcon';
@@ -88,7 +88,7 @@ const InputPanel: React.FC<InputPanelProps> = ({
           id: crypto.randomUUID(),
           name: file.name.split('.').slice(0, -1).join('.') || t.newReferenceImageName,
           imageUrl: reader.result as string,
-          type: activeUploadType, // Use the selected type
+          type: activeUploadType, 
         };
         setReferenceImages(prev => [...prev, newImage]);
       };
@@ -117,7 +117,6 @@ const InputPanel: React.FC<InputPanelProps> = ({
   const isGeneratingScript = isLoading && !generatedScript;
   const isGeneratingStoryboard = isLoading && !!generatedScript;
 
-  // Helper to render image grid
   const renderImageGrid = (type: 'product' | 'character', label: string, icon: React.ReactNode, addButtonText: string, accentColor: string) => {
     const images = referenceImages.filter(img => img.type === type);
     
@@ -178,7 +177,6 @@ const InputPanel: React.FC<InputPanelProps> = ({
             {t.referenceLocationsLabel}
         </label>
         
-        {/* Product Assets */}
         {renderImageGrid(
             'product', 
             t.productAssetsLabel, 
@@ -187,7 +185,6 @@ const InputPanel: React.FC<InputPanelProps> = ({
             'purple'
         )}
 
-        {/* Model Assets */}
         {renderImageGrid(
             'character', 
             t.modelAssetsLabel, 
@@ -200,6 +197,20 @@ const InputPanel: React.FC<InputPanelProps> = ({
       <div>
         <h3 className="text-lg font-semibold text-gray-200 mb-4">{t.videoSettingsLabel}</h3>
         <div className="grid grid-cols-1 gap-4">
+          
+          {/* Model Selection Row */}
+          <div>
+            <label htmlFor="ai-model" className="block text-sm font-medium text-gray-400 mb-2">{t.aiModelLabel}</label>
+            <select
+              id="ai-model"
+              className="w-full bg-[#0D0D0F] text-cyan-400 p-3 rounded-md border border-cyan-900 focus:ring-2 focus:ring-[#5BEAFF] focus:border-[#5BEAFF] transition font-semibold"
+              value={videoConfig.model}
+              onChange={(e) => handleConfigChange('model', e.target.value)}
+            >
+              {AI_MODELS.map(model => <option key={model.key} value={model.key}>{model.label}</option>)}
+            </select>
+          </div>
+
           <div>
             <label htmlFor="style" className="block text-sm font-medium text-gray-400 mb-2">{t.styleLabel}</label>
             <select
@@ -212,7 +223,6 @@ const InputPanel: React.FC<InputPanelProps> = ({
             </select>
           </div>
           
-          {/* Duration and Dialogue Language Row */}
           <div className="grid grid-cols-2 gap-4">
             <div>
                 <label htmlFor="duration" className="block text-sm font-medium text-gray-400 mb-2">{t.durationLabel}</label>
@@ -245,7 +255,6 @@ const InputPanel: React.FC<InputPanelProps> = ({
             </div>
           </div>
           
-          {/* Format and Tone Row */}
           <div className="grid grid-cols-2 gap-4">
               <div>
                     <label htmlFor="format" className="block text-sm font-medium text-gray-400 mb-2">{t.videoFormatLabel}</label>

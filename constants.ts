@@ -1,11 +1,25 @@
+
+export const AI_MODELS = [
+  { key: 'gemini-3-flash-preview', label: 'Gemini 3 Flash Preview (Nhanh & Thông minh)' },
+  { key: 'gemini-3-pro-preview', label: 'Gemini 3 Pro Preview (Suy nghĩ sâu - Tốt nhất)' },
+  { key: 'gemini-2.5-pro-latest', label: 'Gemini 2.5 Pro' },
+  { key: 'gemini-2.5-flash-latest', label: 'Gemini 2.5 Flash (Tiết kiệm)' },
+];
+
 export const VIDEO_STYLES = [
   { key: 'beauty_skincare', en: 'Beauty & Skincare', vi: 'Làm đẹp & Chăm sóc da' },
   { key: 'fashion_apparel', en: 'Fashion & Apparel', vi: 'Thời trang & May mặc' },
+  { key: 'jewelry_fengshui', en: 'Jewelry & Feng Shui', vi: 'Trang sức & Phong thuỷ' },
+  { key: 'mom_baby', en: 'Mother & Baby', vi: 'Mẹ & Bé' },
   { key: 'food_beverage', en: 'Food & Beverage', vi: 'Ẩm thực & Đồ uống' },
   { key: 'tech_gadgets', en: 'Tech & Gadgets', vi: 'Công nghệ & Phụ kiện' },
+  { key: 'home_appliances', en: 'Home Appliances', vi: 'Điện gia dụng & Máy móc' },
+  { key: 'car_accessories', en: 'Car Accessories', vi: 'Phụ kiện Ô tô & Xe máy' },
   { key: 'education_course', en: 'Education & Info-products', vi: 'Giáo dục & Khóa học' },
   { key: 'home_living', en: 'Home & Living', vi: 'Nhà cửa & Đời sống' },
   { key: 'health_fitness', en: 'Health & Fitness', vi: 'Sức khỏe & Thể hình' },
+  { key: 'books_stationery', en: 'Books & Stationery', vi: 'Sách & Văn phòng phẩm' },
+  { key: 'toys_hobbies', en: 'Toys & Hobbies', vi: 'Đồ chơi & Sở thích' },
   { key: 'travel_vlog', en: 'Travel Vlog (UGC Style)', vi: 'Vlog Du lịch (Dạng UGC)' },
   { key: 'pet_care', en: 'Pet Care', vi: 'Chăm sóc thú cưng' },
 ];
